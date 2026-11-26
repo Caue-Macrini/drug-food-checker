@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select, func
 from main import app, hits, actor_hash
-from models import Session, User, Reset, Profile, Consent, History, HistoryKey, Audit, Dataset
+from models import Session, User, PasswordReset, Profile, Consent, History, HistoryKey, Audit, Dataset
 from services import adjusted_risk
 
 @pytest.fixture
@@ -56,7 +56,7 @@ def test_consent_password_validation(client):
     assert client.post('/api/auth/register',json=body).status_code==422
     body.update(consent=True,password='curta')
     assert client.post('/api/auth/register',json=body).status_code==422
-    body['password']='🧪'*40
+    body['password']='ç'*40  # 80 bytes in UTF-8, over the bcrypt limit
     assert client.post('/api/auth/register',json=body).status_code==422
 
 def test_authorization_isolation_logout(client):
@@ -98,7 +98,7 @@ def test_rules(base,profile,flags,expected,count):
 def test_reset_single_use_revokes_sessions(client):
     u,email=signup(client)
     with Session() as db:
-        db.add(Reset(token_hash=hashlib.sha256(b'token-de-teste-muito-longo').hexdigest(),user_id=u['id'],expires=int(time.time())+100))
+        db.add(PasswordReset(token_hash=hashlib.sha256(b'token-de-teste-muito-longo').hexdigest(),user_id=u['id'],expires=int(time.time())+100))
         db.commit()
     data={'token':'token-de-teste-muito-longo','password':'Nova-senha-12345'}
     assert client.post('/api/auth/reset',json=data).status_code==200

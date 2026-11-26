@@ -2,11 +2,11 @@
 
 ## Por que é preciso derivar o nível de risco
 
-O TCC define uma escala de três níveis — 0 sem risco identificado (verde), 1 atenção (amarelo), 2 risco elevado (vermelho) — e afirma, na p. 31, que "o nível base de cada interação é fornecido diretamente pela base FooDrugs". Na FooDrugs 4.0.0 isso não acontece: a tabela `TM_interactions` registra apenas que um medicamento e um alimento aparecem juntos num trecho de um documento. Não há campo de gravidade, tipo ou mecanismo.
+O TCC define uma escala de três níveis: 0 nenhuma interação identificada, 1 atenção e 2 risco elevado. Na interface, o nível 2 aparece em vermelho, o 1 em âmbar e o 0 em cinza; um par sem registro aparece com contorno tracejado. A FooDrugs 4.0.0 não traz esse nível pronto: a tabela `TM_interactions` registra apenas que um medicamento e um alimento aparecem juntos num trecho de um documento. Não há campo de gravidade, tipo ou mecanismo.
 
 Um mesmo par mistura trechos de natureza muito diferente. Em Cafeína + Teofilina (81 registros), por exemplo, um estudo mede redução de 29% no clearance da teofilina com a cafeína (interação real), enquanto outros só comparam os dois medicamentos.
 
-O sistema, portanto, **deriva o nível base a partir dos próprios trechos**, com regras explícitas. É a mesma abordagem que a p. 31 do TCC defende para o ajuste por perfil: regras rastreáveis e auditáveis em vez de modelos probabilísticos, já que não existe conjunto rotulado público para o domínio. Não há rede neural nem modelo treinado.
+O sistema, portanto, **deriva o nível base a partir dos próprios trechos**, com regras explícitas. É a mesma abordagem que o TCC adota para o ajuste por perfil (Tabela 2): regras rastreáveis e auditáveis em vez de modelos probabilísticos, já que não existe conjunto rotulado público para o domínio. Não há rede neural nem modelo treinado.
 
 ## Etapa 1 — classificação de cada trecho
 
@@ -36,11 +36,11 @@ Trechos de monografias do **Drugs.com** incluídas na FooDrugs trazem a gravidad
 Função `pair_level`, aplicada em ordem:
 
 1. Se alguma monografia do Drugs.com classifica o par, vale a gravidade declarada (fonte de referência tem prioridade).
-2. Se nenhum documento indica interação, ou se os documentos "sem efeito observado" são mais numerosos que os que indicam interação → **0, verde**.
+2. Se nenhum documento indica interação, ou se os documentos "sem efeito observado" são mais numerosos que os que indicam interação → **0, cinza**.
 3. Se 2 ou mais documentos trazem aviso forte → **2, vermelho**.
-4. Se ao menos 1 documento indica interação → **1, amarelo**.
+4. Se ao menos 1 documento indica interação → **1, âmbar**.
 
-Par sem nenhum registro: **verde com ressalva**, conforme o fluxo alternativo do caso de uso "Consultar interação" (TCC, p. 39).
+Par sem nenhum registro: **nível 0 com ressalva**, exibido com contorno tracejado e "Sem registro na base", conforme o fluxo alternativo do caso de uso Consultar Interação Medicamento-Alimento do TCC.
 
 A força da evidência é informada à parte: ampla (5 ou mais documentos), moderada (2 a 4), limitada (1) ou fonte de referência com gravidade.
 
@@ -66,6 +66,8 @@ As listas ficam em `backend/risk_rules.py`. Um medicamento fora delas simplesmen
 - Trechos originais, primeiro os que indicam interação, cada um com sua marcação.
 
 ## Desempenho medido (regras-evidencia-1.5, 11/10/2026)
+
+Na época destas medições o nível 0 era exibido em verde e o nível 1 em amarelo; nas tabelas abaixo, "verde" equivale a nível 0 e "amarelo" a nível 1.
 
 **Resultado na base inteira:** dos 1.108.429 trechos, 50.369 indicam interação, 125 relatam ausência de efeito e 1.057.935 apenas mencionam os dois termos. Dos 632.092 pares, 123 ficam vermelhos, 39.192 amarelos e 592.777 verdes. Entre os pares vermelhos, 139 têm gravidade declarada pelo Drugs.com.
 

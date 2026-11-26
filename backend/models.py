@@ -54,7 +54,7 @@ class Audit(Base):
     action: Mapped[str] = mapped_column(String(80))
     created_at: Mapped[str] = mapped_column(String(40), default=now)
 
-class Reset(Base):
+class PasswordReset(Base):
     __tablename__ = 'recuperacao_senha'
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey('usuarios.id'), index=True)

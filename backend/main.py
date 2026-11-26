@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select, delete
 from sqlalchemy.exc import IntegrityError
-from models import Base, engine, Session, User, Profile, Consent, HistoryKey, History, Audit, Reset, Dataset, Drug, Food, now
+from models import Base, engine, Session, User, Profile, Consent, HistoryKey, History, Audit, PasswordReset, Dataset, Drug, Food, now
 from schemas import Signup, Login, ClinicalProfile, Check, DrugRef, FoodCheck, EmailRequest, ResetRequest, PasswordRequest, AccountAction, ImportDataset
 from services import uid, search_catalog, build_result, import_dataset, library
 import foodrugs_store as foodrugs
@@ -201,8 +201,8 @@ def forgot(data: EmailRequest, db=Depends(db_session)):
     user = db.scalar(select(User).where(User.email == data.email.strip().lower(), User.active == True))
     if user:
         token = secrets.token_urlsafe(32)
-        db.execute(delete(Reset).where(Reset.user_id == user.id))
-        db.add(Reset(token_hash=hashlib.sha256(token.encode()).hexdigest(), user_id=user.id, expires=int(time.time())+1800))
+        db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+        db.add(PasswordReset(token_hash=hashlib.sha256(token.encode()).hexdigest(), user_id=user.id, expires=int(time.time())+1800))
         link = f'{ORIGIN}/?reset={token}'
         try:
             if os.getenv('SMTP_HOST'):
@@ -235,7 +235,7 @@ def reset_password(data: ResetRequest, db=Depends(db_session)):
     block_in_demo()
     token_hash = hashlib.sha256(data.token.encode()).hexdigest()
     # Atomic delete-returning ensures reset tokens can only be consumed once.
-    user_id = db.execute(delete(Reset).where(Reset.token_hash == token_hash, Reset.expires > int(time.time())).returning(Reset.user_id)).scalar_one_or_none()
+    user_id = db.execute(delete(PasswordReset).where(PasswordReset.token_hash == token_hash, PasswordReset.expires > int(time.time())).returning(PasswordReset.user_id)).scalar_one_or_none()
     if not user_id:
         raise HTTPException(400, 'Link inválido ou expirado')
     user = db.get(User, user_id)
@@ -427,7 +427,7 @@ def export(user=Depends(current_user), db=Depends(db_session)):
 def erase_user(db, user):
     keys = select(HistoryKey.id).where(HistoryKey.user_id == user.id)
     db.execute(delete(History).where(History.owner_key.in_(keys)))
-    for model in (HistoryKey, Profile, Consent, Reset):
+    for model in (HistoryKey, Profile, Consent, PasswordReset):
         db.execute(delete(model).where(model.user_id == user.id))
     db.execute(delete(Audit).where(Audit.actor == actor_hash(user.id)))
     db.delete(user)

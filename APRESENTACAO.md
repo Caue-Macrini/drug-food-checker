@@ -1,6 +1,6 @@
 # Apresentação — Drug-Food Checker
 
-Revisão mais recente: **24/10/2026**. Base completa e funcionamento local/público conferidos; veja [o relatório de verificação](VERIFICACAO-2026-10-24.md). Consulte `.local-run/LINK-PUBLICO.txt` para o endereço público atual.
+Revisão mais recente: **26/11/2026** ([relatório](VERIFICACAO-2026-11-26.md)). A última conferência da base completa e do funcionamento local/público está em [VERIFICACAO-2026-10-24.md](VERIFICACAO-2026-10-24.md). Endereço público: **https://drugfood.painel.host**.
 
 ## Abrir no seu computador
 
@@ -16,9 +16,11 @@ A base ativa é `foodrugs-4.0.0-completa`. Para conferir antes de apresentar, ab
 
 ## Abrir na internet durante a apresentação
 
-Dê dois cliques em **Drug-Food Checker - Link publico**, na área de trabalho, ou em `ABRIR-LINK-PUBLICO.cmd`. O endereço HTTPS aparecerá na janela e será salvo em `.local-run/LINK-PUBLICO.txt`.
+O endereço fixo é **https://drugfood.painel.host**, em modo demonstração (botão "Entrar como visitante"; sem cadastro, recuperação de senha, administração ou exclusão de conta). A tarefa agendada "Drug-Food Checker - servidor 24h" mantém a aplicação, o túnel nomeado da Cloudflare e o Tailscale Funnel no ar; veja [Demonstração pública](README.md#demonstração-pública). Para religar manualmente, execute `Servidor-24h.ps1`. Alternativo: https://drugfood.tail7a6e28.ts.net (`LIGAR-LINK-FIXO.cmd`).
 
-O link usa Cloudflare Quick Tunnel: não exige conta ou domínio, **muda quando o túnel é recriado** e depende deste computador ligado e conectado. Não é hospedagem 24 horas. Confira o endereço atual em `.local-run/LINK-PUBLICO.txt` antes de compartilhar. Compartilhe apenas o link, não o arquivo de senhas. O hPanel e o plano Hostinger não foram alterados. Use dados fictícios na apresentação. A caixa de e-mail local não é publicada.
+Se o endereço fixo estiver fora do ar, dê dois cliques em **Drug-Food Checker - Link publico**, na área de trabalho, ou em `ABRIR-LINK-PUBLICO.cmd`. O endereço HTTPS temporário aparecerá na janela e será salvo em `.local-run/LINK-PUBLICO.txt`.
+
+Esse link usa Cloudflare Quick Tunnel: não exige conta ou domínio e **muda quando o túnel é recriado**. Os dois caminhos dependem deste computador ligado e conectado; não é hospedagem gerenciada. Confira o endereço em `.local-run/LINK-PUBLICO.txt` antes de compartilhar. Compartilhe apenas o link, não o arquivo de senhas. O hPanel e o plano Hostinger não foram alterados. Use dados fictícios na apresentação. A caixa de e-mail local não é publicada.
 
 Se a rede da faculdade bloquear o túnel ou a internet cair, apresente em http://127.0.0.1:8000. A FooDrugs completa está no computador, então a consulta, as evidências, a tela Dados FooDrugs, o perfil, o histórico e a caixa de e-mails funcionam sem internet. Só abrir os documentos e estudos nos sites de origem exige internet.
 
@@ -29,8 +31,8 @@ Para encerrar: execute `Parar-Apresentacao.ps1` com PowerShell. Para encerrar ap
 1. Entre como visitante ou crie uma conta fictícia. Mostre o consentimento.
 2. Em Consultar interação, mostre a faixa de cobertura (161.495 termos de medicamentos, 50.796 termos alimentares, 1.108.429 registros textuais). Digite **sinvastatina**: as sugestões de alimentos aparecem com um ponto colorido pelo nível de risco. Escolha **toranja** e consulte.
 3. **Vermelho — Risco elevado:** o resultado mostra o círculo vermelho e "Evite consumir Grapefruit durante o uso de Simvastatin sem orientação profissional". Em "Como a interação acontece", explique o aumento da concentração no sangue; em "Por que esta classificação", mostre que uma monografia do Drugs.com incluída na FooDrugs classifica a interação como *Major · GENERALLY AVOID*.
-4. **Amarelo — Atenção:** consulte **cafeína + teofilina** (81 registros). Mostre "8 de 81 trechos (7 documentos) descrevem interação" e o mecanismo (enzimas do citocromo P450). Em Evidências, mostre que os trechos que indicam interação aparecem primeiro e que os demais estão marcados como "Apenas menciona os dois". Foi exatamente essa dúvida ("é bom tomar ou não?") que motivou a classificação por cores. Outros amarelos: **varfarina + vitamina K**, **ciprofloxacino + leite**, **levotiroxina + café**.
-5. **Verde:** consulte **omeprazol + leite**. Os registros citam os dois, mas nenhum descreve interação, e a tela diz isso com a ressalva de segurança. Consulte também **levotiroxina + soja**, que não tem registro na base: verde "Sem interação conhecida", com a ressalva do fluxo alternativo do TCC.
+4. **Âmbar — Atenção:** consulte **cafeína + teofilina** (81 registros). Mostre "8 de 81 trechos (7 documentos) descrevem interação" e o mecanismo (enzimas do citocromo P450). Em Evidências, mostre que os trechos que indicam interação aparecem primeiro e que os demais estão marcados como "Apenas menciona os dois". Foi exatamente essa dúvida ("é bom tomar ou não?") que motivou a classificação por cores. Outros exemplos de atenção: **varfarina + vitamina K**, **ciprofloxacino + leite**, **levotiroxina + café**.
+5. **Cinza — nenhuma interação identificada:** consulte **omeprazol + leite**. Os registros citam os dois, mas nenhum descreve interação, e a tela diz isso com a ressalva de segurança. Consulte também **levotiroxina + soja**, que não tem registro na base: contorno tracejado e "Sem registro na base", com a ressalva do fluxo alternativo do TCC. Cinza e tracejado não significam que a combinação seja segura.
 6. **Perfil clínico (Tabela 2):** em Meu perfil clínico, informe idade 70 e três medicamentos em uso; salve (mostre o IMC). Volte, ative "Considerar meu perfil clínico" e consulte **varfarina + vitamina K**: o amarelo passa a vermelho, com o modificador "Idade ≥ 65 anos e uso de pelo menos 3 medicamentos (+1)". Explique que os modificadores intensificam uma interação identificada; não criam uma.
 7. Abra **Dados FooDrugs**: mostre os 30.797.702 registros preservados, o checksum oficial e a contagem das 10 tabelas. Em Relações moleculares, pesquise **resveratrol** e mostre o estudo de origem. O escore tau não é risco para pacientes.
 8. Reabra a consulta pelo histórico e demonstre o filtro por nível de risco. Em Dados e privacidade, visualize e exporte o JSON.
@@ -42,7 +44,7 @@ Para testar exclusão, crie uma conta descartável; não exclua as contas prepar
 
 ## Verificações realizadas
 
-Em 11/10/2026: 66 testes Python aprovados (37 das regras de risco); build de produção; E2E da FooDrugs completa no Chrome (indicador de risco, resposta, motivos, evidências marcadas, paginação, base de conhecimento, tabelas científicas, histórico e mobile) sem erros JavaScript; link HTTPS respondendo. Desempenho das regras: 80% de concordância com o Drugs.com e, em avaliação cega de 60 pares realistas, 86,7% de precisão e 70,3% de sensibilidade. Detalhes em [VERIFICACAO-2026-10-11.md](VERIFICACAO-2026-10-11.md) e [CLASSIFICACAO-RISCO.md](CLASSIFICACAO-RISCO.md). Verificações anteriores: [10/10](VERIFICACAO-2026-10-10.md) (base completa e desempenho) e [08/10](VERIFICACAO-2026-10-08.md) (recuperação por SMTP local, exclusão, cookies Secure/HttpOnly).
+Em 26/11/2026: 77 testes Python aprovados e build de produção ([relatório](VERIFICACAO-2026-11-26.md)). Em 11/10/2026: 66 testes Python aprovados (37 das regras de risco); build de produção; E2E da FooDrugs completa no Chrome (indicador de risco, resposta, motivos, evidências marcadas, paginação, base de conhecimento, tabelas científicas, histórico e mobile) sem erros JavaScript; link HTTPS respondendo. Desempenho das regras: 80% de concordância com o Drugs.com e, em avaliação cega de 60 pares realistas, 86,7% de precisão e 70,3% de sensibilidade. Detalhes em [VERIFICACAO-2026-10-11.md](VERIFICACAO-2026-10-11.md) e [CLASSIFICACAO-RISCO.md](CLASSIFICACAO-RISCO.md). Verificações anteriores: [10/10](VERIFICACAO-2026-10-10.md) (base completa e desempenho) e [08/10](VERIFICACAO-2026-10-08.md) (recuperação por SMTP local, exclusão, cookies Secure/HttpOnly).
 
 ## O que o sistema faz e seus limites
 
@@ -54,7 +56,7 @@ A FooDrugs não informa gravidade. A cor de cada resultado é derivada por **reg
 
 O catálogo `fontes-oficiais-2026-10-08` (25 medicamentos, sínteses da FDA e MedlinePlus/ASHP) continua disponível como versão inativa.
 
-O e-mail funciona na caixa local de demonstração; entrega a Gmail/Outlook exige configuração de SMTP real. O link público é temporário e depende do computador ligado e conectado. Não houve implantação permanente nem teste de carga com usuários simultâneos.
+O e-mail funciona na caixa local de demonstração; entrega a Gmail/Outlook exige configuração de SMTP real. O endereço público depende do computador ligado e conectado, e a instância pública não envia e-mails. Não houve implantação em servidor dedicado nem teste de carga com usuários simultâneos.
 
 ## Manutenção
 

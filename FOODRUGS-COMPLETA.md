@@ -54,4 +54,4 @@ Uma importação JSON pela Administração troca a versão ativa. Para voltar à
 
 O manifesto registra contagens por tabela, tamanho e checksum do arquivo, quantidade indexada e referências textuais ausentes. Os testes usam banco temporário para verificar escapes SQL, valores nulos, recusa de arquivo parcial, busca por sinônimos, paginação e ausência de inferência clínica. A consulta do histórico continua isolada por conta.
 
-O explorador científico consulta o arquivo local. Abrir os documentos e estudos nos sites de origem exige internet. A publicação por túnel continua temporária e depende do computador ligado; não é hospedagem permanente.
+O explorador científico consulta o arquivo local. Abrir os documentos e estudos nos sites de origem exige internet. O endereço público (https://drugfood.painel.host) usa túnel nomeado a partir do computador da apresentação e depende dele ligado; não é hospedagem gerenciada.

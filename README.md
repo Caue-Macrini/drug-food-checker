@@ -4,7 +4,9 @@ Sistema web em português baseado no TCC de Cauê Gaspar Macrini e João Pedro A
 
 **Base de dados:** o sistema usa a **FooDrugs 4.0.0 completa** (IMDEA Food Institute, CC BY 4.0), importada integralmente do arquivo oficial: 10 tabelas e **30.797.702 registros**, incluindo **1.108.429 registros de mineração de texto**, **439.338 documentos** e **26.365.254 resultados moleculares**. Detalhes em [FOODRUGS-COMPLETA.md](FOODRUGS-COMPLETA.md).
 
-**Apresentação:** consulte [APRESENTACAO.md](APRESENTACAO.md) para iniciar localmente, gerar o link temporário e seguir o roteiro. A última verificação está em [VERIFICACAO-2026-10-11.md](VERIFICACAO-2026-10-11.md); capturas de tela para o documento do TCC ficam em `capturas-tcc/` (geradas por `frontend/capturas.mjs`).
+**Demonstração pública:** https://drugfood.painel.host (modo demonstração, com entrada como visitante; ver [Demonstração pública](#demonstração-pública)).
+
+**Apresentação:** consulte [APRESENTACAO.md](APRESENTACAO.md) para iniciar localmente, abrir o endereço público e seguir o roteiro. A última verificação está em [VERIFICACAO-2026-11-26.md](VERIFICACAO-2026-11-26.md); capturas de tela para o documento do TCC ficam em `capturas-tcc/` (geradas por `frontend/capturas.mjs`).
 
 ## Executar no Windows
 
@@ -44,15 +46,28 @@ O banco não publica porta externa. Os dados permanecem no volume `postgres_data
 
 A FooDrugs completa não é copiada para a imagem Docker (`.local-data` está no `.dockerignore`). Para usá-la no container, monte o arquivo `foodrugs-v4.sqlite` como volume somente leitura e aponte `FOODRUGS_DB` para ele.
 
-Para ambiente público, configure `APP_ENV=production`, `DOMAIN` com domínio sob seu controle, `APP_ORIGIN=https://seu-dominio` e SMTP real. Use `docker compose --profile production up --build -d`. O Caddy fornece HTTPS, e os cookies tornam-se Secure. A configuração de produção exige segredo e origem HTTPS; não configure o perfil de e-mail de teste para envio real. A implantação pública, DNS, certificados reais e operação com dados de saúde não foram realizados nesta entrega.
+Para ambiente público, configure `APP_ENV=production`, `DOMAIN` com domínio sob seu controle, `APP_ORIGIN=https://seu-dominio` e SMTP real. Use `docker compose --profile production up --build -d`. O Caddy fornece HTTPS, e os cookies tornam-se Secure. A configuração de produção exige segredo e origem HTTPS; não configure o perfil de e-mail de teste para envio real. Esse perfil (PostgreSQL, Caddy e SMTP real) não foi validado em servidor; o endereço público atual usa o caminho descrito abaixo.
+
+## Demonstração pública
+
+Endereço: **https://drugfood.painel.host**. Alternativo: https://drugfood.tail7a6e28.ts.net (Tailscale Funnel).
+
+A instância pública roda no computador da apresentação, na porta 8002, com a FooDrugs completa e em modo demonstração (`DEMO_MODE=true`): o acesso é pelo botão "Entrar como visitante", e cadastro, recuperação de senha, administração e exclusão de conta ficam desativados. Uma faixa pede para não informar dados reais de saúde. O acesso externo passa por um túnel nomeado da Cloudflare (`drugfood`), sem abrir portas no roteador; a configuração do túnel fica em `%USERPROFILE%/.cloudflared/drugfood.yml`, fora do repositório. `APP_ORIGIN` aceita mais de uma origem separada por vírgula; a primeira é usada nos links de e-mail.
+
+`Servidor-24h.ps1` pode ser executado várias vezes sem efeito colateral: a tarefa agendada "Drug-Food Checker - servidor 24h" o chama no logon e a cada 5 minutos (por `Servidor-24h.vbs`, sem abrir janela), e ele liga apenas o que estiver fora do ar: aplicação, túnel e funnel. O registro fica em `.local-run/servidor-24h.log`. `backend/backup_db.py` copia o banco de contas com a API de backup do SQLite, confere a cópia com `PRAGMA integrity_check` e mantém as 14 mais recentes em `backups/drugfood/`.
+
+Não é hospedagem gerenciada: o endereço depende desse computador ligado e conectado.
 
 ## Funcionalidades
 
 - Cadastro, consentimento versionado, login, logout e recuperação de senha.
 - Perfil opcional com idade, peso, altura, IMC, condições, doença renal/hepática, medicamentos, suplementos e álcool.
 - Autocompletar sobre os 161.495 termos de medicamentos e 50.796 termos alimentares da FooDrugs, com cerca de 90 sinônimos em português para os medicamentos e alimentos mais comuns (ex.: sinvastatina → Simvastatin, cafeína → Caffeine, toranja → Grapefruit, leite → MILK, chá verde → Green Tea). A consulta exige selecionar o termo, evitando substituição silenciosa de medicamentos.
-- Resultado com **indicador de risco por cores** (verde, amarelo, vermelho) e resposta direta em português ("Evite…", "Pode haver interação…", "Sem interação identificada"), explicação simplificada de como a interação acontece e a seção "Por que esta classificação", com as regras e contagens que levaram à cor. Detalhes em [CLASSIFICACAO-RISCO.md](CLASSIFICACAO-RISCO.md).
+- Busca por nome comercial: marcas da lista de preços da CMED/ANVISA (dados públicos, `data/cmed-marcas.csv`) apontam para o princípio ativo indexado na FooDrugs. Marcas sem correspondência exata ficam de fora, sem adivinhação.
+- Resultado com **indicador de risco por cores** (vermelho: risco elevado; âmbar: atenção; cinza: nenhuma interação identificada; contorno tracejado: sem registro na base) e resposta direta em português ("Evite…", "Pode haver interação…", "Sem interação identificada"), explicação simplificada de como a interação acontece e a seção "Por que esta classificação", com as regras e contagens que levaram à cor. Detalhes em [CLASSIFICACAO-RISCO.md](CLASSIFICACAO-RISCO.md).
 - Ajuste do nível pelo perfil clínico com os quatro modificadores da Tabela 2 do TCC.
+- Resultado inferido: quando o par literal não tem registro ou não descreve interação, relações curadas de sinônimos, classes e componentes (ex.: Alcohol = Ethanol, fenelzina → IMAO, espinafre → vitamina K, queijo → tiramina) trazem a evidência indireta, rotulada como inferida e limitada a Atenção (`backend/term_links.py`).
+- Meus remédios: lista pessoal de até 15 medicamentos, guardada no perfil clínico (entra na exportação e é apagada com a conta). Um alimento pode ser conferido contra todos eles, e a tela agrupa os alimentos que pedem atenção.
 - Evidências paginadas sobre todos os registros textuais do par: trechos que indicam interação aparecem primeiro, cada um marcado como "Indica interação", "Apenas menciona os dois" ou "Sem efeito observado", com trecho original, identificadores, link para a referência e versão da base.
 - Base de conhecimento com busca por medicamento/alimento/sinônimo, alimentos associados paginados e abertura direta da consulta.
 - Tela **Dados FooDrugs**: contagem e integridade por tabela, explorador das 10 tabelas originais e busca de relações moleculares (escore tau) com o estudo de origem.
@@ -82,7 +97,7 @@ Importação integral de `FinalFooDrugs_v4.sql` (1.561.331.208 bytes, MD5 `3c8f2
 
 Os registros textuais formam 632.092 pares medicamento–alimento distintos. Todos os registros textuais têm documento correspondente e são pesquisáveis. A contagem de termos não equivale ao número de medicamentos comercializados: nomes podem representar classes, compostos ou erros de extração.
 
-A FooDrugs registra que um medicamento e um alimento aparecem juntos em um trecho, mas **não informa a gravidade**. O sistema deriva o nível de risco do TCC (0 verde, 1 amarelo, 2 vermelho) com **regras explícitas e auditáveis** que leem cada trecho: gravidade declarada nas monografias do Drugs.com incluídas na base, alterações farmacocinéticas ou de efeito descritas nos estudos, recomendações como "evitar" e estudos que não observaram efeito. Não há modelo treinado (o TCC, p. 31, justifica regras explícitas por rastreabilidade e falta de dados rotulados). As regras, os critérios de cada cor e o desempenho medido estão em [CLASSIFICACAO-RISCO.md](CLASSIFICACAO-RISCO.md). O escore tau dos dados moleculares não é convertido em risco. A classificação é heurística, sem validação clínica, e a base não cobre todas as interações existentes.
+A FooDrugs registra que um medicamento e um alimento aparecem juntos em um trecho, mas **não informa a gravidade**. O sistema deriva o nível de risco do TCC (0, 1 ou 2) com **regras explícitas e auditáveis** que leem cada trecho: gravidade declarada nas monografias do Drugs.com incluídas na base, alterações farmacocinéticas ou de efeito descritas nos estudos, recomendações como "evitar" e estudos que não observaram efeito. Não há modelo treinado (o TCC justifica regras explícitas por rastreabilidade e pela falta de dados rotulados). As regras, os critérios de cada cor e o desempenho medido estão em [CLASSIFICACAO-RISCO.md](CLASSIFICACAO-RISCO.md). O escore tau dos dados moleculares não é convertido em risco. A classificação é heurística, sem validação clínica, e a base não cobre todas as interações existentes.
 
 Fonte e atribuição: Piette Gómez, Lacruz Pleguezuelos e colaboradores, IMDEA Food Institute, [FooDrugs 4.0.0 no Zenodo](https://doi.org/10.5281/zenodo.8192515), licença CC BY 4.0. [Artigo original](https://doi.org/10.1093/database/baad075). As tabelas originais são preservadas; as modificações consistem em índices de busca e sinônimos em português.
 
@@ -107,7 +122,7 @@ Ativar um JSON pela Administração troca a versão ativa. Para voltar à base c
 
 O contrato JSON está em `data/starter.json` e na documentação da API `/docs`. Para habilitar um risco, o registro precisa de `base_risk` (0, 1 ou 2), `reviewed: true` e `risk_basis` não vazio. Esse campo é uma declaração do administrador; o software não verifica a qualificação clínica do revisor. Não marque registros como revisados sem uma revisão efetiva. Sem esses campos o risco fica nulo. Nunca se converte automaticamente um escore molecular em risco clínico.
 
-Os quatro modificadores da página 31 do TCC estão em `backend/services.py`, limitados a 0–2. Eles são uma heurística acadêmica, não um modelo validado. Com a FooDrugs, os modificadores são aplicados ao nível base derivado pelas regras, quando o usuário ativa "Considerar meu perfil clínico". As propriedades do medicamento usadas pela Tabela 2 (metabolismo por CYP450, excreção renal, hepatotoxicidade) vêm de listas explícitas em `backend/risk_rules.py` e do mecanismo detectado nos trechos. Um par ausente da base fica verde, sem modificadores, conforme o fluxo alternativo do TCC. Ausência de registro é mostrada em estado neutro e não em verde, para não sugerir segurança indevida. Peso, IMC, doenças livres e suplementos são armazenados, mas não geram modificadores além daqueles definidos no TCC.
+Os quatro modificadores da Tabela 2 do TCC estão em `backend/services.py`, limitados a 0–2. Eles são uma heurística acadêmica, não um modelo validado. Com a FooDrugs, os modificadores são aplicados ao nível base derivado pelas regras, quando o usuário ativa "Considerar meu perfil clínico". As propriedades do medicamento usadas pela Tabela 2 (metabolismo por CYP450, excreção renal, hepatotoxicidade) vêm de listas explícitas em `backend/risk_rules.py` e do mecanismo detectado nos trechos. Um par ausente da base recebe nível 0, sem modificadores, conforme o fluxo alternativo do caso de uso Consultar Interação Medicamento-Alimento, e aparece com contorno tracejado e a indicação "Sem registro na base", para não sugerir segurança. Peso, IMC, doenças livres e suplementos são armazenados, mas não geram modificadores além daqueles definidos no TCC.
 
 ## Segurança e privacidade implementadas
 
@@ -134,16 +149,20 @@ node library.e2e.mjs
 
 Os E2E precisam da aplicação na porta 8000 e do Google Chrome. `foodrugs.e2e.mjs` exige a FooDrugs completa ativa; `e2e.mjs` e `library.e2e.mjs` foram escritos para o catálogo complementar. Os testes criam apenas contas de teste próprias. O backend usa banco temporário isolado nos testes. Capturas: `preview-foodrugs-resultado.png`, `preview-foodrugs-evidencia.png`, `preview-foodrugs-completa.png` e `preview-foodrugs-mobile.png`. Se o build falhar por restrição de leitura de diretórios em ambientes Windows isolados, use `npm run build -- --configLoader runner`.
 
-Validação em 11/10/2026 (detalhes em [VERIFICACAO-2026-10-11.md](VERIFICACAO-2026-10-11.md)): 66 testes Python aprovados (37 das regras de risco); build de produção; E2E da FooDrugs completa no Chrome (desktop e mobile) sem erros JavaScript; link HTTPS temporário respondendo. Regras de risco: 80% das interações do Drugs.com reconhecidas só pelos artigos; 88,5% das interações do catálogo FDA/MedlinePlus não ficam verdes; em avaliação cega de 60 pares realistas, precisão de 86,7% e sensibilidade de 70,3% (detalhes e limitações em [CLASSIFICACAO-RISCO.md](CLASSIFICACAO-RISCO.md)). Tempo das consultas na camada de dados: busca de termos de 2 a 5 ms, evidências de um par de 4 a 16 ms, busca molecular cerca de 0,2 s, todas abaixo da meta de 3 s do TCC (medição de 10/10/2026). Não foi feito teste de carga com usuários simultâneos nem teste em PostgreSQL/Docker.
+Última verificação em 26/11/2026 ([VERIFICACAO-2026-11-26.md](VERIFICACAO-2026-11-26.md)): 77 testes Python aprovados e build de produção. Validação completa em 11/10/2026 ([VERIFICACAO-2026-10-11.md](VERIFICACAO-2026-10-11.md)): E2E da FooDrugs completa no Chrome (desktop e mobile) sem erros JavaScript. Regras de risco: 80% das interações do Drugs.com reconhecidas só pelos artigos; 88,5% das interações do catálogo FDA/MedlinePlus não ficam verdes; em avaliação cega de 60 pares realistas, precisão de 86,7% e sensibilidade de 70,3% (detalhes e limitações em [CLASSIFICACAO-RISCO.md](CLASSIFICACAO-RISCO.md)). Tempo das consultas na camada de dados: busca de termos de 2 a 5 ms, evidências de um par de 4 a 16 ms, busca molecular cerca de 0,2 s, todas abaixo da meta de 3 s do TCC (medição de 10/10/2026). Não foi feito teste de carga com usuários simultâneos nem teste em PostgreSQL/Docker.
 
 ## Organização
 
 - `backend/main.py`: API e segurança; `models.py`: persistência; `schemas.py`: contratos e validação; `services.py`: busca, consulta e regras do catálogo.
 - `backend/risk_rules.py`: regras de classificação de risco e textos do resultado; `classify_foodrugs.py`: aplica as regras a todos os registros; `validate_risk.py`: mede o desempenho das regras e gera a amostra para revisão humana.
 - `backend/download_foodrugs.py`: download retomável com verificação MD5; `foodrugs_full.py`: leitor do dump sem executar SQL; `index_foodrugs.py`: índices e sinônimos; `install_foodrugs.py`: instalação e ativação; `foodrugs_store.py`: consultas somente leitura à base completa; `foodrugs_import.py`: conversor de recortes.
+- `backend/cmed_marcas.py`: nomes comerciais da CMED; `term_links.py`: sinônimos, classes e componentes usados na inferência; `term_filter.py`: termos ocultos por não serem alimentos ou medicamentos; `pt_names.py`: nomes exibidos em português; `backup_db.py`: backup do banco de contas.
+- `backend/avaliacao/`: amostras, scripts e kits das avaliações (cega, por farmacêuticos e por bulas); ver `LEIAME.md` na pasta.
 - `frontend/src/`: interface (`main.jsx`, `Library.jsx`, `Foodrugs.jsx` para a tela Dados FooDrugs, `Molecular.jsx` para relações moleculares).
 - `data/`: catálogo, exemplos e `foodrugs-full-manifest.json` (contagens e checksum da importação). `.local-data/`: dump e banco FooDrugs (fora do Git).
 
-A modelagem mantém as entidades principais, usando JSON para listas clínicas e metadados de evidência; não reproduz literalmente todos os esquemas e tabelas do DER do TCC.
+- Raiz: `setup.ps1`, `start.ps1` e `Instalar-FooDrugs.ps1` (instalação e execução), `Apresentar.ps1`/`Parar-Apresentacao.ps1` (apresentação local), `Servidor-24h.ps1` e `Publicar-Tailscale.ps1` (endereço público). `capturas-tcc/`: scripts e capturas de tela usadas no TCC.
+
+O diagrama de classes e o DER do TCC foram feitos a partir de `backend/models.py`. Listas clínicas e metadados de evidência ficam em campos JSON.
 
 Veja `REQUISITOS.md` para a correspondência entre os requisitos do documento e a implementação.

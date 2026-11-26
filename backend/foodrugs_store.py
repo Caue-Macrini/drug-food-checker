@@ -255,7 +255,7 @@ def evidence(drug_id,food_id,offset=0,limit=20,profile=None,personalize=False):
             elif inferred:explanation,mechanisms,kind=explain(stats,dname,via)
             else:explanation,mechanisms,kind=explain(stats,dname,fname)
             flags=R.drug_flags(drug[0],(stats or {}).get('mechanisms') or '')
-            # TCC p. 21/31: modifiers intensify an identified interaction (base >= 1); they do not
+            # TCC, Tabela 2: modifiers intensify an identified interaction (base >= 1); they do not
             # create one, so absent pairs and pairs without described interaction stay at level 0 (shown in neutral grey).
             level,modifiers=adjusted_risk(base,profile or {},flags) if found and base>=1 else (base,[])
             summary=R.verdict(level,base,found,dname,fname,stats or {})
